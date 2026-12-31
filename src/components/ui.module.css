@@ -1,0 +1,280 @@
+/* 수치는 브랜드 시안 "랜딩 2, 그거"의 값을 그대로 옮긴 것이다. */
+.root {
+  container-type: inline-size;
+  width: 100%;
+  background: var(--ink);
+}
+.section {
+  box-sizing: border-box;
+  padding: clamp(64px, 8.6cqw, 128px) clamp(24px, 7cqw, 120px);
+}
+.inner {
+  max-width: 640px;
+}
+.ink {
+  background: var(--ink);
+  color: var(--white);
+}
+.lime {
+  background: var(--lime);
+  color: var(--ink);
+}
+.white {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.stage {
+  composes: ink;
+  box-sizing: border-box;
+  min-height: 600px;
+  padding: 10px clamp(24px, 7cqw, 120px) 36px;
+}
+.logo {
+  height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.black {
+  margin: 0;
+  font-family: var(--font-black);
+  font-weight: 900;
+  line-height: 1.14;
+  letter-spacing: -0.045em;
+}
+.black:focus {
+  outline: none;
+}
+.body {
+  margin: 0;
+  font-weight: 500;
+  font-size: clamp(17px, 1.5cqw, 21px);
+  line-height: 1.6;
+  letter-spacing: -0.015em;
+}
+.small {
+  composes: body;
+  font-size: clamp(16px, 1.5cqw, 20px);
+}
+.nowrap {
+  white-space: nowrap;
+}
+
+.h1Open {
+  font-size: clamp(35px, 10cqw, 76px);
+  margin-top: 12px;
+}
+.h1Why {
+  font-size: clamp(46px, 13.4cqw, 88px);
+  margin-top: 4px;
+}
+.h1Offer {
+  font-size: clamp(41px, 11.6cqw, 80px);
+  margin-top: 16px;
+}
+.h1Big {
+  font-size: clamp(50px, 14.4cqw, 92px);
+  margin-top: 16px;
+}
+.h1Still {
+  font-size: clamp(46px, 13.4cqw, 88px);
+  margin-top: 26px;
+}
+
+.that {
+  margin-top: 20px;
+  box-sizing: border-box;
+  height: clamp(232px, 60cqw, 320px);
+  background: var(--lime);
+  color: var(--ink);
+  padding: 18px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.thatSmall {
+  font-size: clamp(24px, 6.4cqw, 34px);
+}
+.thatBig {
+  margin-left: -4px;
+  font-size: clamp(128px, 37cqw, 192px);
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.button {
+  border: 0;
+  font-family: var(--font-black);
+  font-weight: 900;
+  cursor: pointer;
+}
+.votes {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.vote {
+  composes: button;
+  height: clamp(108px, 10cqw, 140px);
+  font-size: clamp(54px, 5cqw, 72px);
+  letter-spacing: -0.02em;
+}
+.reasons {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.reason {
+  composes: button;
+  min-height: 60px;
+  border-radius: 4px;
+  padding: 0 20px;
+  background: var(--ink-soft);
+  color: var(--white);
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  text-align: left;
+}
+.accept {
+  composes: button lime;
+  margin-top: 32px;
+  height: clamp(108px, 10cqw, 140px);
+  width: 100%;
+  font-size: clamp(40px, 5cqw, 64px);
+  letter-spacing: -0.03em;
+}
+.kakao {
+  composes: button;
+  margin-top: 24px;
+  box-sizing: border-box;
+  height: 60px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  padding: 0 20px;
+  background: #fee500;
+  color: #191600;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.kakao:disabled {
+  background: var(--ink-soft);
+  color: var(--white);
+  cursor: default;
+}
+.linkRow {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+.link {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  border: 0;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--white);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.panel {
+  margin-top: 20px;
+  background: var(--ink-soft);
+  padding: 18px 20px 20px;
+}
+.panelBig {
+  font-size: clamp(38px, 10cqw, 64px);
+  margin-top: 2px;
+}
+.code {
+  user-select: all;
+  font-family: var(--font-black);
+  font-weight: 900;
+}
+
+.finding {
+  composes: white;
+  margin-top: 10px;
+  padding: 22px 20px 20px;
+}
+.findingText {
+  font-size: clamp(33px, 9cqw, 60px);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.source {
+  overflow-wrap: anywhere;
+}
+
+.chorus {
+  font-size: clamp(40px, 5.6cqw, 76px);
+  color: #56610f;
+}
+.h2Who {
+  font-size: clamp(60px, 9.4cqw, 120px);
+  margin-top: 0.28em;
+  white-space: nowrap;
+}
+.h2 {
+  font-size: clamp(50px, 8cqw, 96px);
+}
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.stepTitle {
+  font-size: clamp(52px, 7cqw, 92px);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.cta {
+  composes: ink;
+  margin-top: 36px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-family: var(--font-black);
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.footer {
+  composes: ink;
+  box-sizing: border-box;
+  padding: 56px clamp(24px, 7cqw, 120px);
+}
+
+.mt8 {
+  margin-top: 8px;
+}
+.mt16 {
+  margin-top: 16px;
+}
+.mt20 {
+  margin-top: 20px;
+}
+.mt28 {
+  margin-top: 28px;
+}
+.mt32 {
+  margin-top: 32px;
+}

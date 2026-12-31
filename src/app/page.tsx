@@ -1,7 +1,10 @@
+import { Landing } from "@/components/landing";
+
 export default function Home() {
   return (
-    <main>
-      <h1>HYPE CHECK</h1>
-    </main>
+    <Landing
+      kakaoUrl={process.env.KAKAO_CHANNEL_URL || null}
+      operationNotice={process.env.OPERATION_NOTICE || null}
+    />
   );
 }

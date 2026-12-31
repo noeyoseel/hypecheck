@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+:root {
+  --ink: #11120c;
+  --ink-soft: #2a2b23;
+  --white: #f5f6ec;
+  --lime: #dcfa37;
+  --red: #ff4430;
+}
+
+body {
+  --font-body: var(--font-pretendard), var(--font-pretendard-full), sans-serif;
+  --font-black: var(--font-inter), var(--font-body);
+  margin: 0;
+  background: var(--ink);
+  font-family: var(--font-body);
+  word-break: keep-all;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
