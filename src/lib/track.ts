@@ -1,9 +1,4 @@
-import {
-  REQUEST_ID_ALPHABET,
-  UTM_KEYS,
-  type ClientEvent,
-  type Utm,
-} from "./events";
+import { UTM_KEYS, type EventName, type Utm } from "./events";
 
 type Session = {
   id: string;
@@ -17,20 +12,12 @@ const STORAGE_KEY = "hc_session";
 let session: Session | null = null;
 
 // crypto.randomUUID가 없는 구형 인앱 브라우저에서도 동작하게 직접 만든다.
-function uuid() {
+export function uuid() {
   const b = crypto.getRandomValues(new Uint8Array(16));
   b[6] = (b[6] & 0x0f) | 0x40;
   b[8] = (b[8] & 0x3f) | 0x80;
   const h = Array.from(b, (n) => n.toString(16).padStart(2, "0")).join("");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
-}
-
-export function newRequestId() {
-  // 알파벳이 32자라 5비트씩 그대로 쓴다.
-  return Array.from(
-    crypto.getRandomValues(new Uint8Array(5)),
-    (n) => REQUEST_ID_ALPHABET[n & 31],
-  ).join("");
 }
 
 function save(next: Session) {
@@ -93,7 +80,7 @@ function getSession(): Session {
   return created;
 }
 
-async function send(body: string) {
+async function send(body: string): Promise<boolean> {
   for (const delay of [0, 1000, 3000]) {
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
     try {
@@ -103,24 +90,22 @@ async function send(body: string) {
         body,
         keepalive: true,
       });
-      if (res.status < 500) return;
+      if (res.status < 500) return res.ok;
     } catch {
       // 연결이 끊겼으면 다시 시도한다. 이벤트 id가 같아 중복 저장되지 않는다.
     }
   }
+  return false;
 }
 
-export function track(
-  name: ClientEvent,
-  { value, requestId }: { value?: string; requestId?: string } = {},
-) {
+// 저장에 성공했는지 돌려준다. 단계 기록은 기다리지 않고, 요청 제출만 결과를 확인한다.
+export function track(name: EventName, value?: string, id = uuid()) {
   const s = getSession();
-  void send(
+  return send(
     JSON.stringify({
-      id: uuid(),
+      id,
       name,
       value,
-      request_id: requestId,
       occurred_at: new Date().toISOString(),
       session_id: s.id,
       referrer: s.referrer,
@@ -134,5 +119,5 @@ export function trackLandingView() {
   const s = getSession();
   if (s.viewed) return;
   save({ ...s, viewed: true });
-  track("landing_view");
+  void track("landing_view");
 }

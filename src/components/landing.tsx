@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import logoStacked from "@/images/logo-stacked.svg";
-import { newRequestId, track, trackLandingView } from "@/lib/track";
+import { PRODUCT_MAX_LENGTH } from "@/lib/events";
+import { track, trackLandingView, uuid } from "@/lib/track";
 import { Heading, Stage } from "./stage";
 import s from "./ui.module.css";
 
-type Step = "open" | "why" | "offer" | "sent" | "moved" | "bye";
+type Step = "open" | "why" | "offer" | "input" | "done" | "bye";
 
 const REASONS = [
   ["ad_or_real", "광고인지 진짜인지 모르겠다"],
@@ -16,54 +17,32 @@ const REASONS = [
   ["price", "비싸다"],
 ] as const;
 
-export function Landing({
-  kakaoUrl,
-  operationNotice,
-}: {
-  kakaoUrl: string | null;
-  operationNotice: string | null;
-}) {
+export function Landing() {
   const [step, setStep] = useState<Step>("open");
   const [vote, setVote] = useState<"buy" | "pass">("buy");
-  const [requestId, setRequestId] = useState("");
   const buy = vote === "buy";
 
   useEffect(trackLandingView, []);
 
   function choose(value: "buy" | "pass") {
-    track("initial_vote", { value });
+    void track("initial_vote", value);
     setVote(value);
     setStep("why");
   }
   function giveReason(value: string) {
-    track("reason_selected", { value });
-    track("research_offer_view");
+    void track("reason_selected", value);
+    void track("research_offer_view");
     setStep("offer");
   }
   function accept() {
-    const id = newRequestId();
-    track("research_accepted", { requestId: id });
-    setRequestId(id);
-    setStep("sent");
+    void track("research_accepted");
+    void track("product_input_view");
+    setStep("input");
   }
-  function decline(value: "offer" | "after_accept") {
-    track("research_declined", {
-      value,
-      requestId: value === "after_accept" ? requestId : undefined,
-    });
+  function decline() {
+    void track("research_declined");
     setStep("bye");
   }
-  function openKakao(value: "first" | "reopen") {
-    track("kakao_click", { value, requestId });
-    // 링크 이동이 시작된 뒤에 화면을 바꾼다.
-    setTimeout(() => setStep("moved"), 0);
-  }
-
-  const code = (
-    <p className={`${s.body} ${s.mt16}`}>
-      접수번호 <span className={s.code}>{requestId}</span>도 같이 보내줘.
-    </p>
-  );
 
   return (
     <main className={s.root}>
@@ -122,71 +101,28 @@ export function Landing({
               응, 찾아줘
             </button>
             <div className={s.linkRow}>
-              <button type="button" className={s.link} onClick={() => decline("offer")}>
+              <button type="button" className={s.link} onClick={decline}>
                 안 받을래
               </button>
             </div>
           </>
         )}
 
-        {step === "sent" && (
-          <>
-            <Heading className={s.h1Big}>그거, 뭔데?</Heading>
-            <p className={`${s.body} ${s.mt16}`}>
-              카톡으로 캡처나 이름, 링크 하나만 보내줘.
-              <br />
-              써본 사람이 말한 단점을 찾아 답장할게.
-            </p>
-            {operationNotice && <p className={s.body}>{operationNotice}</p>}
-            {code}
-            {kakaoUrl ? (
-              <a
-                href={kakaoUrl}
-                target="_blank"
-                rel="noopener"
-                className={s.kakao}
-                onClick={() => openKakao("first")}
-              >
-                카카오톡으로 보내기
-              </a>
-            ) : (
-              <button type="button" className={s.kakao} disabled>
-                카카오톡 채널 준비 중
-              </button>
-            )}
-            <div className={s.linkRow}>
-              <button type="button" className={s.link} onClick={() => decline("after_accept")}>
-                지금은 됐어
-              </button>
-            </div>
-            <div className={s.panel}>
-              <div className={s.body}>답장을 읽으면 한 번 더 묻는다.</div>
-              <div className={`${s.black} ${s.panelBig}`}>그래도 살?</div>
-            </div>
-          </>
-        )}
+        {step === "input" && <ProductForm onDone={() => setStep("done")} />}
 
-        {step === "moved" && kakaoUrl && (
+        {step === "done" && (
           <>
             <Heading className={s.h1Big}>
-              카톡에서
+              요청
               <br />
-              기다릴게.
+              받았다.
             </Heading>
-            {code}
-            <p className={s.body}>채팅방이 안 열렸으면 다시 눌러줘.</p>
-            <a
-              href={kakaoUrl}
-              target="_blank"
-              rel="noopener"
-              className={s.kakao}
-              onClick={() => openKakao("reopen")}
-            >
-              카카오톡 다시 열기
-            </a>
+            <p className={`${s.body} ${s.mt20}`}>
+              정식 출시 전이야. 남겨준 상품은 앞으로 확인할 상품을 정하는 데 참고할게.
+            </p>
             <div className={s.linkRow}>
               <button type="button" className={s.link} onClick={() => setStep("open")}>
-                처음으로
+                다른 것도 물어보기
               </button>
             </div>
           </>
@@ -251,14 +187,14 @@ export function Landing({
             <div className={`${s.body} ${s.mt8}`}>아무것도 적지 않고 고르기만 한다.</div>
           </div>
           <div>
-            <div className={s.body}>찾은 뒤</div>
-            <div className={`${s.black} ${s.stepTitle}`}>단점 하나</div>
-            <div className={`${s.body} ${s.mt8}`}>궁금하다고 한 사람에게만 카카오톡으로 보낸다.</div>
+            <div className={s.body}>궁금하면</div>
+            <div className={`${s.black} ${s.stepTitle}`}>그거 하나</div>
+            <div className={`${s.body} ${s.mt8}`}>상품 이름이나 SNS 링크만 남긴다.</div>
           </div>
           <div>
-            <div className={s.body}>읽은 다음</div>
-            <div className={`${s.black} ${s.stepTitle}`}>그래도 살?</div>
-            <div className={`${s.body} ${s.mt8}`}>사든 말든, 정했으면 된 거다.</div>
+            <div className={s.body}>그다음</div>
+            <div className={`${s.black} ${s.stepTitle}`}>출시 준비</div>
+            <div className={`${s.body} ${s.mt8}`}>남겨준 상품을 보고 무엇부터 확인할지 정한다.</div>
           </div>
         </div>
       </section>
@@ -281,8 +217,65 @@ export function Landing({
 
       <footer className={s.footer}>
         <Image src={logoStacked} alt="HYPE CHECK" width={220} height={106} unoptimized />
-        <div className={`${s.small} ${s.mt32}`}>정식 출시 전이다. 지금은 사람이 직접 찾아서 보낸다.</div>
+        <div className={`${s.small} ${s.mt32}`}>정식 출시 전이다. 지금은 확인할 상품을 미리 받고 있다.</div>
       </footer>
     </main>
+  );
+}
+
+function ProductForm({ onDone }: { onDone: () => void }) {
+  const [product, setProduct] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  // 같은 내용을 다시 보낼 때는 같은 id를 써서 한 번만 저장되게 한다.
+  const attempt = useRef({ id: "", product: "" });
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (sending) return;
+    const value = product.trim();
+    if (!value) {
+      setError("이름이나 링크 하나만 적어줘.");
+      return;
+    }
+    if (attempt.current.product !== value) attempt.current = { id: uuid(), product: value };
+    setError("");
+    setSending(true);
+    if (await track("request_submitted", value, attempt.current.id)) {
+      onDone();
+      return;
+    }
+    setSending(false);
+    setError("저장이 안 됐어. 다시 한번 눌러줘.");
+  }
+
+  return (
+    <form onSubmit={submit} noValidate>
+      <Heading className={s.h1Big}>그거, 뭔데?</Heading>
+      <p className={`${s.body} ${s.mt16}`}>상품 이름이나 SNS 링크 하나만 남겨줘.</p>
+      <input
+        className={s.input}
+        type="text"
+        value={product}
+        onChange={(e) => setProduct(e.target.value)}
+        placeholder="상품명 또는 SNS 링크"
+        aria-label="상품명 또는 SNS 링크"
+        aria-invalid={error !== ""}
+        aria-describedby="product-error product-notice"
+        maxLength={PRODUCT_MAX_LENGTH}
+        autoComplete="off"
+        enterKeyHint="send"
+      />
+      <p id="product-error" role="alert" className={s.error}>
+        {error}
+      </p>
+      <button type="submit" className={s.submit} disabled={sending}>
+        {sending ? "보내는 중" : "찾아줘"}
+      </button>
+      <p id="product-notice" className={`${s.small} ${s.mt20}`}>
+        아직 정식 출시 전이야. 지금은 어떤 상품을 확인할지 요청만 먼저 받고 있어서, 결과를 따로
+        보내주지는 않아.
+      </p>
+    </form>
   );
 }

@@ -77,11 +77,6 @@
   font-size: clamp(50px, 14.4cqw, 92px);
   margin-top: 16px;
 }
-.h1Still {
-  font-size: clamp(46px, 13.4cqw, 88px);
-  margin-top: 26px;
-}
-
 .that {
   margin-top: 20px;
   box-sizing: border-box;
@@ -147,26 +142,43 @@
   font-size: clamp(40px, 5cqw, 64px);
   letter-spacing: -0.03em;
 }
-.kakao {
-  composes: button;
+.input {
+  composes: white;
   margin-top: 24px;
   box-sizing: border-box;
   height: 60px;
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border: 0;
   border-radius: 4px;
   padding: 0 20px;
-  background: #fee500;
-  color: #191600;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+}
+.input::placeholder {
+  color: #6a6b62;
+}
+.error {
+  margin: 8px 0 0;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: -0.015em;
+}
+.error:empty {
+  margin: 0;
+}
+.submit {
+  composes: button lime;
+  margin-top: 8px;
+  height: 60px;
+  width: 100%;
+  border-radius: 4px;
   font-size: 20px;
   letter-spacing: -0.03em;
-  text-decoration: none;
 }
-.kakao:disabled {
-  background: var(--ink-soft);
-  color: var(--white);
+.submit:disabled {
   cursor: default;
 }
 .linkRow {
@@ -190,35 +202,6 @@
   text-underline-offset: 4px;
   cursor: pointer;
   white-space: nowrap;
-}
-
-.panel {
-  margin-top: 20px;
-  background: var(--ink-soft);
-  padding: 18px 20px 20px;
-}
-.panelBig {
-  font-size: clamp(38px, 10cqw, 64px);
-  margin-top: 2px;
-}
-.code {
-  user-select: all;
-  font-family: var(--font-black);
-  font-weight: 900;
-}
-
-.finding {
-  composes: white;
-  margin-top: 10px;
-  padding: 22px 20px 20px;
-}
-.findingText {
-  font-size: clamp(33px, 9cqw, 60px);
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-.source {
-  overflow-wrap: anywhere;
 }
 
 .chorus {
