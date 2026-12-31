@@ -1,4 +1,5 @@
 import { UTM_KEYS, type EventName, type Utm } from "./events";
+import { sendTags, startTags } from "./tags";
 
 type Session = {
   id: string;
@@ -99,9 +100,12 @@ async function send(body: string): Promise<boolean> {
 }
 
 // 저장에 성공했는지 돌려준다. 단계 기록은 기다리지 않고, 요청 제출만 결과를 확인한다.
-export function track(name: EventName, value?: string, id = uuid()) {
+// GA4와 Meta에도 알리되, 핵심 전환인 요청 제출은 저장에 성공한 뒤에만 알린다.
+export async function track(name: EventName, value?: string, id = uuid()) {
   const s = getSession();
-  return send(
+  startTags(s.test);
+  if (name !== "request_submitted") sendTags(name, id, value);
+  const saved = await send(
     JSON.stringify({
       id,
       name,
@@ -113,10 +117,13 @@ export function track(name: EventName, value?: string, id = uuid()) {
       test: s.test,
     }),
   );
+  if (saved && name === "request_submitted") sendTags(name, id);
+  return saved;
 }
 
 export function trackLandingView() {
   const s = getSession();
+  startTags(s.test);
   if (s.viewed) return;
   save({ ...s, viewed: true });
   void track("landing_view");

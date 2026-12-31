@@ -28,3 +28,4 @@ select * from events where not is_test order by occurred_at;      -- 원본
 - 세션은 브라우저 탭 단위 익명 ID다. 같은 사람이 나중에 다시 들어오면 새 세션으로 센다.
 - 광고 링크 예: `https://www.hypecheck.kr/?utm_source=instagram&utm_medium=paid&utm_campaign=mvp1&utm_content=hook_a`
 - 직접 시험할 때는 `https://www.hypecheck.kr/?test=1`로 들어간다. `is_test`가 켜지고 집계에서 빠진다. 로컬과 미리보기 배포는 항상 테스트로 저장된다.
+- GA4, Meta Pixel, 광고 링크 규칙, 개인정보 검토는 [docs/ad-measurement.md](docs/ad-measurement.md)에 있다.
