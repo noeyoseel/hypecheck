@@ -116,6 +116,33 @@
   height: clamp(108px, 10cqw, 140px);
   font-size: clamp(54px, 5cqw, 72px);
   letter-spacing: -0.02em;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+/* 터치 기기에서는 손을 뗀 뒤 hover 색이 남으므로 마우스에서만 뒤집는다. */
+@media (hover: hover) and (pointer: fine) {
+  .vote.lime:hover {
+    background: var(--white);
+  }
+  .vote.white:hover {
+    background: var(--lime);
+  }
+}
+.vote:active,
+.vote[data-pressed] {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vote {
+    transition: none;
+  }
+  .vote:active,
+  .vote[data-pressed] {
+    transform: none;
+  }
 }
 .reasons {
   margin-top: 22px;

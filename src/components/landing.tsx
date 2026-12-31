@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import logoStacked from "@/images/logo-stacked.svg";
 import { PRODUCT_MAX_LENGTH } from "@/lib/events";
 import { track, trackLandingView, uuid } from "@/lib/track";
@@ -58,13 +58,14 @@ export function Landing() {
               <div className={`${s.black} ${s.thatSmall}`}>지금 떠오른</div>
               <div className={`${s.black} ${s.thatBig}`}>그거.</div>
             </div>
+            <p className={`${s.body} ${s.mt16} text-balance`}>요즘 SNS에서 자꾸 보이는 제품을 떠올려 봐.</p>
             <div className={s.votes}>
-              <button type="button" className={`${s.vote} ${s.lime}`} onClick={() => choose("buy")}>
+              <VoteButton color={s.lime} onClick={() => choose("buy")}>
                 살?
-              </button>
-              <button type="button" className={`${s.vote} ${s.white}`} onClick={() => choose("pass")}>
+              </VoteButton>
+              <VoteButton color={s.white} onClick={() => choose("pass")}>
                 말?
-              </button>
+              </VoteButton>
             </div>
           </>
         )}
@@ -93,16 +94,16 @@ export function Landing() {
             <Heading className={s.h1Offer}>
               써본 사람이
               <br />
-              <span className={s.nowrap}>말한 단점 하나,</span>
+              <span className={s.nowrap}>말한 단점,</span>
               <br />
-              찾아줄까?
+              궁금해?
             </Heading>
             <button type="button" className={s.accept} onClick={accept}>
-              응, 찾아줘
+              응, 궁금해
             </button>
             <div className={s.linkRow}>
               <button type="button" className={s.link} onClick={decline}>
-                안 받을래
+                별로 안 궁금해
               </button>
             </div>
           </>
@@ -207,7 +208,8 @@ export function Landing() {
             없다고 한다.
           </h2>
           <p className={`${s.body} ${s.mt28}`}>
-            단점을 지어내지 않는다. 몇 명의 말인지 같이 적는다. 사라고도, 사지 말라고도 하지 않는다.
+            정식으로 열면 이렇게 한다. 단점을 지어내지 않는다. 몇 명의 말인지 같이 적는다. 사라고도,
+            사지 말라고도 하지 않는다.
           </p>
           <a href="#vote" className={s.cta} onClick={() => setStep("open")}>
             그거, 살지 말지 고르기
@@ -220,6 +222,35 @@ export function Landing() {
         <div className={`${s.small} ${s.mt32}`}>정식 출시 전이다. 지금은 확인할 상품을 미리 받고 있다.</div>
       </footer>
     </main>
+  );
+}
+
+// 터치에서는 :active가 걸리지 않을 수 있어, 손가락이 닿는 순간을 직접 표시한다.
+function VoteButton({
+  color,
+  onClick,
+  children,
+}: {
+  color: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  const [pressed, setPressed] = useState(false);
+  const release = () => setPressed(false);
+
+  return (
+    <button
+      type="button"
+      className={`${s.vote} ${color}`}
+      data-pressed={pressed || undefined}
+      onPointerDown={() => setPressed(true)}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onPointerLeave={release}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -270,11 +301,11 @@ function ProductForm({ onDone }: { onDone: () => void }) {
         {error}
       </p>
       <button type="submit" className={s.submit} disabled={sending}>
-        {sending ? "보내는 중" : "찾아줘"}
+        {sending ? "보내는 중" : "확인 요청하기"}
       </button>
       <p id="product-notice" className={`${s.small} ${s.mt20}`}>
-        아직 정식 출시 전이야. 지금은 어떤 상품을 확인할지 요청만 먼저 받고 있어서, 결과를 따로
-        보내주지는 않아.
+        아직 정식 출시 전이야. 남겨준 상품은 어떤 제품부터 확인할지 정하는 데 활용해. 지금은 개별
+        결과를 제공하지 않아.
       </p>
     </form>
   );
