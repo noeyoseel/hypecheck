@@ -120,15 +120,25 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color 150ms ease-out,
+    color 150ms ease-out,
     transform 150ms ease-out;
 }
-/* 터치 기기에서는 손을 뗀 뒤 hover 색이 남으므로 마우스에서만 뒤집는다. */
+.vote.lime {
+  box-shadow: inset 0 0 0 4px var(--lime);
+}
+.vote.white {
+  box-shadow: inset 0 0 0 4px var(--white);
+}
+/* 올린 버튼만 어둡게 뒤집고 자기 색은 글자와 테두리에 남긴다.
+   터치 기기에서는 손을 뗀 뒤 hover가 남으므로 마우스에서만 적용한다. */
 @media (hover: hover) and (pointer: fine) {
   .vote.lime:hover {
-    background: var(--white);
+    background: var(--ink);
+    color: var(--lime);
   }
   .vote.white:hover {
-    background: var(--lime);
+    background: var(--ink);
+    color: var(--white);
   }
 }
 .vote:active,
