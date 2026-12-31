@@ -31,8 +31,19 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.hypecheck.kr"),
   title: "HYPE CHECK",
   description: "맨날 보이는 그 제품, 진짜 쓸 만해?",
+  openGraph: {
+    title: "HYPE CHECK",
+    description: "맨날 보이는 그 제품, 진짜 쓸 만해?",
+    url: "https://www.hypecheck.kr",
+    siteName: "HYPE CHECK",
+    locale: "ko_KR",
+    type: "website",
+    images: ["/og-image.png"],
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#11120C" };

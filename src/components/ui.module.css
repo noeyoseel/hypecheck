@@ -10,6 +10,7 @@
 }
 .inner {
   max-width: 640px;
+  margin-inline: auto;
 }
 .ink {
   background: var(--ink);
@@ -31,6 +32,8 @@
   padding: 10px clamp(24px, 7cqw, 120px) 36px;
 }
 .logo {
+  max-width: 640px;
+  margin-inline: auto;
   height: 48px;
   display: flex;
   align-items: center;
@@ -280,7 +283,7 @@
 .footer {
   composes: ink;
   box-sizing: border-box;
-  padding: 56px clamp(24px, 7cqw, 120px);
+  padding: 56px max(clamp(24px, 7cqw, 120px), (100% - 640px) / 2);
 }
 
 .mt8 {
