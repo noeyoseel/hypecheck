@@ -169,13 +169,13 @@ export function Landing() {
       <section className={`${s.section} ${s.ink}`}>
         <div className={s.inner}>
           <h2 className={`${s.black} ${s.h2}`}>
-            사고 나서야
+            후기를 뒤져서야
             <br />
             알았다.
           </h2>
           <p className={`${s.body} ${s.mt28}`}>
-            자꾸 떠서 산 고체 핸드크림. 제품은 좋았다. 그런데 향이 세다는 건 사고 나서 알았다. 지금은
-            주로 혼자 있을 때 쓴다.
+            자꾸 보이던 고체 핸드크림. 후기를 뒤져 향이 세다는 걸 알았다. 그래도 샀다. 지금은 혼자
+            있을 때만 쓴다.
           </p>
         </div>
       </section>
