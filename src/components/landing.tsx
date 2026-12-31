@@ -123,7 +123,7 @@ export function Landing() {
             </p>
             <div className={s.linkRow}>
               <button type="button" className={s.link} onClick={() => setStep("open")}>
-                다른 것도 물어보기
+                다른 것도 남기기
               </button>
             </div>
           </>
