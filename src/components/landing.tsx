@@ -221,15 +221,20 @@ export function Landing() {
       <footer className={s.footer}>
         <Image src={logoStacked} alt="HYPE CHECK" width={220} height={106} unoptimized />
         <div className={`${s.small} ${s.mt32}`}>정식 출시 전이다. 지금은 확인할 상품을 미리 받고 있다.</div>
-        <p className={`${s.small} ${s.mt16}`}>
-          방문 측정과 광고를 위해 Google과 Meta가 쿠키로 방문 정보를 모은다.{" "}
-          <Link href="/privacy#opt-out" className="underline underline-offset-4">
-            거부하는 방법
-          </Link>
-          {" · "}
-          <Link href="/privacy" className="underline underline-offset-4">
+        <p className="mt-6 text-[14px] font-medium tracking-[-0.015em] text-[#a9aaa0]">
+          <Link
+            href="/privacy"
+            className="inline-block py-2 font-black text-(--white) underline underline-offset-4"
+          >
             개인정보 처리방침
           </Link>
+          {" · "}
+          <Link href="/privacy#opt-out" className="inline-block py-2 underline underline-offset-4">
+            거부하는 방법
+          </Link>
+        </p>
+        <p className="text-[13px] leading-[1.6] font-medium tracking-[-0.015em] text-[#a9aaa0]">
+          방문 측정과 광고를 위해 Google과 Meta가 쿠키로 방문 정보를 모은다.
         </p>
       </footer>
     </main>
