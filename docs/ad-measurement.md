@@ -163,7 +163,7 @@ utm_source=instagram&utm_medium=paid&utm_campaign=mvp1&utm_content=reel_hooka_v1
 | 실패 뒤 다시 제출해 성공 | 전환 1건, 같은 id |
 | 서버가 요청 거부(400) | 전환 0건 |
 | `?test=1` | 외부 요청 0건 |
-| `?test=1&tags=1` | GA4는 모두 디버그 표시, Meta 전송 |
+| `?test=1&tags=1` | GA4는 `page_view`를 빼고 모두 디버그 표시, Meta 전송 |
 | 외부 스크립트 차단 | 제출까지 정상 |
 | 저장소 차단, 거절 경로, `#vote` 이동 | 정상, 중복 없음 |
 | ID가 없는 빌드 | 외부 요청 0건 |
@@ -176,8 +176,14 @@ utm_source=instagram&utm_medium=paid&utm_campaign=mvp1&utm_content=reel_hooka_v1
 
 운영 사이트(2026-12-31, 측정 ID를 넣기 전): `?test=1`로 제출 경로와 거절 경로를 진행해 8개 이벤트가 모두 저장 성공(204)했고 외부 요청은 없었다. 이 점검 기록은 `utm_campaign = 'measurecheck'`, `is_test = true`로 남아 있다.
 
+운영 사이트(2027-01-01, GA4 `G-JHR29CYTVK`, 픽셀 `1196052823164075`): `?test=1&tags=1`로 제출까지 한 번 진행했다. GA4는 `page_view`와 이벤트 7개, Meta는 `PageView`, 이벤트 6개, `Lead`가 한 번씩 전송돼 두 서버가 모두 정상 응답했다. `Lead`의 id가 DB id와 같았고 입력 원문은 나가지 않았다. `?test=1`은 외부 요청이 없었다.
+
+이때 GA4 태그가 `config`에 넘긴 옵션을 무시해 광고 개인 최적화 끄기와 디버그 표시가 빠진 것을 찾아, `set`과 이벤트별 `debug_mode`로 고쳤다. 점검 접속의 `page_view`에는 디버그 표시가 붙지 않아 보고서에 조금 섞인다.
+
+Meta 픽셀은 이름이 `HeadlessChrome`인 자동화 브라우저에서는 전송하지 않는다. 자동 점검을 할 때는 일반 브라우저의 User-Agent를 쓴다.
+
 **아직 확인하지 못한 것**
 
-- 실제 GA4와 Meta 계정에 수집되는지 (ID 발급 뒤 3-4번)
+- GA4 DebugView와 Meta 이벤트 테스트 화면에 표시되는지 (3-4의 3번)
 - 실제 휴대폰의 인앱 브라우저, 특히 아이폰 (3-4의 5번)
 - Supabase 테이블의 행을 눈으로 확인하는 것 (3-4의 4번)

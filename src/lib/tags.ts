@@ -24,6 +24,7 @@ declare global {
 }
 
 let started = false;
+let debug = false;
 
 function load(src: string) {
   const script = document.createElement("script");
@@ -32,20 +33,20 @@ function load(src: string) {
   document.head.appendChild(script);
 }
 
-function startGa(id: string, debug: boolean) {
+function startGa(id: string) {
   window.dataLayer = window.dataLayer || [];
   // gtag.js는 배열이 아니라 arguments 객체만 명령으로 읽는다.
   window.gtag = function gtag() {
     // eslint-disable-next-line prefer-rest-params
     window.dataLayer!.push(arguments);
   };
-  window.gtag("js", new Date());
-  window.gtag("config", id, {
+  // config에 넘긴 옵션은 실제 태그가 무시한다. set으로 먼저 정해야 적용된다.
+  window.gtag("set", {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
-    // false로 보내도 디버그로 잡히므로 필요할 때만 넣는다.
-    ...(debug && { debug_mode: true }),
   });
+  window.gtag("js", new Date());
+  window.gtag("config", id);
   load(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`);
 }
 
@@ -71,11 +72,11 @@ function startPixel(id: string) {
 // 테스트 접속은 외부로 보내지 않는다. 연결을 점검할 때만 ?test=1&tags=1로 연다.
 export function startTags(test: boolean) {
   if (started) return;
-  const check = test && new URLSearchParams(location.search).get("tags") === "1";
-  if (test && !check) return;
+  debug = test && new URLSearchParams(location.search).get("tags") === "1";
+  if (test && !debug) return;
   started = true;
   try {
-    if (GA_ID) startGa(GA_ID, check);
+    if (GA_ID) startGa(GA_ID);
     if (PIXEL_ID) startPixel(PIXEL_ID);
   } catch {
     // 외부 도구 오류가 화면이나 저장을 막지 않게 한다.
@@ -88,7 +89,8 @@ export function sendTags(name: EventName, id: string, value?: string) {
   const params =
     value !== undefined && CHOICES[name]?.includes(value) ? { choice: value } : {};
   try {
-    window.gtag?.("event", name, params);
+    // false로 보내도 디버그로 잡히므로 점검할 때만 넣는다.
+    window.gtag?.("event", name, debug ? { ...params, debug_mode: true } : params);
     if (name === "request_submitted") window.fbq?.("track", "Lead", {}, { eventID: id });
     else window.fbq?.("trackCustom", name, params, { eventID: id });
   } catch {
