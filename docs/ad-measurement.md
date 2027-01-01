@@ -174,7 +174,7 @@ utm_source=instagram&utm_medium=paid&utm_campaign=mvp1&utm_content=reel_hooka_v1
 
 인스타그램(iOS), 페이스북(안드로이드), 카카오톡은 **앱 이름표(User-Agent)와 모바일 화면 크기만 흉내 낸 것**이다.
 
-운영 사이트(변경 전 배포본): `?test=1`로 요청 제출까지 진행해 7개 이벤트가 모두 저장 성공(204)했고 외부 요청은 없었다. 거절 이벤트는 이 경로에 없어 운영에서 확인하지 않았다. `utm_campaign = 'measurecheck'`, `is_test = true`인 기록 7건이 남아 있다.
+운영 사이트(2026-12-31, 측정 ID를 넣기 전): `?test=1`로 제출 경로와 거절 경로를 진행해 8개 이벤트가 모두 저장 성공(204)했고 외부 요청은 없었다. 이 점검 기록은 `utm_campaign = 'measurecheck'`, `is_test = true`로 남아 있다.
 
 **아직 확인하지 못한 것**
 
