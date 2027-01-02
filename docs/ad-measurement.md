@@ -15,8 +15,9 @@
 | `research_accepted` | 같은 이름 | 응, 궁금해 | 없음 |
 | `research_declined` | 같은 이름 | 별로 안 궁금해 | 없음 |
 | `product_input_view` | 같은 이름 | 입력 화면 | 없음 |
-| **`request_submitted`** | **`Lead`** (표준 이벤트) | **DB 저장 성공 응답을 받은 뒤에만** | 없음 |
+| **`request_submitted`** | 같은 이름 (커스텀 이벤트) | **DB 저장 성공 응답을 받은 뒤에만** | 없음 |
 
+- 핵심 전환 이벤트는 `request_submitted`다. Meta 표준 이벤트 `Lead`로는 보내지 않는다(2027-01-02 결정으로 제거).
 - 상품명과 링크는 Supabase에만 저장한다. `sendTags`는 정해진 선택값만 통과시키고, `request_submitted`에는 값을 아예 넘기지 않는다.
 - Meta로 가는 이벤트에는 Supabase `events.id`와 같은 `eventID`가 붙는다.
 - 한 사람이 다른 상품을 또 남기면 DB에 한 줄, GA4와 Meta에도 한 번씩 더 남는다. `ad_funnel`은 세션당 1로 센다.
@@ -101,7 +102,7 @@ utm_source=instagram&utm_medium=paid&utm_campaign=mvp1&utm_content=reel_hooka_v1
 1. GA4 관리 > DebugView, Meta 이벤트 관리자 > 테스트 이벤트를 연다.
 2. Meta 테스트 이벤트의 웹사이트 칸에 아래 주소를 넣고 연 뒤 요청 제출까지 진행한다.
    `https://www.hypecheck.kr/?test=1&tags=1&utm_source=instagram&utm_medium=paid&utm_campaign=measurecheck&utm_content=reel_hooka_v1`
-3. GA4에 `page_view`와 이벤트, Meta에 `PageView`, 이벤트, `Lead`가 **한 번씩** 보이는지 본다.
+3. GA4에 `page_view`와 이벤트, Meta에 `PageView`와 이벤트(`request_submitted` 포함)가 **한 번씩** 보이는지 본다. `Lead`는 보이면 안 된다.
 4. Supabase에서 같은 기록을 확인한다. `is_test`가 모두 `true`여야 한다.
    ```sql
    select event_name, value, utm_content, is_test, occurred_at
@@ -109,7 +110,7 @@ utm_source=instagram&utm_medium=paid&utm_campaign=mvp1&utm_content=reel_hooka_v1
    ```
 5. 같은 링크를 인스타그램 DM으로 자신에게 보내 **아이폰과 안드로이드 인스타그램 앱 안에서** 한 번씩 반복한다.
 6. GA4에서 `request_submitted`를 **주요 이벤트**로 표시하고 집계 방식을 `세션당 한 번`으로 바꾼다. 목록에 아직 없으면 이벤트 만들기에서 이름을 직접 입력하고 `코드로 만들기`를 고른다. 기본 금액은 `설정 안함`으로 둔다. (처음 값은 건당 1달러다.)
-7. Meta 광고 세트의 전환 이벤트는 `Lead`(잠재 고객)로 고른다.
+7. Meta 광고 세트의 전환 이벤트는 커스텀 이벤트 `request_submitted`로 고른다. 표준 이벤트 `Lead`는 쓰지 않는다(2027-01-02 결정).
 
 ## 4. 개인정보와 동의 검토
 
