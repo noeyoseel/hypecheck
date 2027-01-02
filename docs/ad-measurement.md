@@ -41,7 +41,7 @@
 | `utm_source` | 노출 매체 | `instagram`, `facebook` |
 | `utm_medium` | 유료 광고는 항상 `paid`, 무료 게시물은 `social` | `paid` |
 | `utm_campaign` | 실험 이름과 회차 | `mvp1` |
-| `utm_content` | `형식_문구_v번호`. 소재마다 하나씩, 재사용 금지 | `reel_hooka_v1`, `image_hookb_v1` |
+| `utm_content` | `형식_문구_v번호`. 소재마다 하나씩, 재사용 금지 | `image_ad01_v1`, `image_ad03_v1` |
 | `utm_term` | 타깃 (선택) | `broad`, `f2029` |
 
 - 형식: `reel`, `story`, `image`, `carousel`. 문구나 그림을 고치면 `v2`로 올린다.
@@ -52,7 +52,7 @@
 Meta 광고 관리자 > 광고 > 추적 > URL 매개변수에 넣는다. 웹사이트 URL에는 `https://www.hypecheck.kr/`만 적는다.
 
 ```
-utm_source=instagram&utm_medium=paid&utm_campaign=mvp1&utm_content=reel_hooka_v1&utm_term=broad
+utm_source=instagram&utm_medium=paid&utm_campaign=mvp1&utm_content=image_ad01_v1&utm_term=broad
 ```
 
 ## 3. 직접 해야 하는 작업
@@ -68,7 +68,7 @@ utm_source=instagram&utm_medium=paid&utm_campaign=mvp1&utm_content=reel_hooka_v1
 | GA4 맞춤 측정기준 `choice` | 등록됨. 2027-01-01에 만든 뒤의 기록부터 보고서에 나온다 |
 | Meta 자동 고급 매칭, 자동 이벤트 | 해제 |
 | Meta 상세한 페이지 및 제품 정보 자동 포함 | 해제 |
-| 광고 계정에 픽셀 연결 | 확인하지 않음 (3-2의 5번) |
+| 광고 계정에 픽셀 연결 | 연결됨 (2027-01-02 확인) |
 
 ### 3-1. GA4 (analytics.google.com)
 
@@ -101,7 +101,7 @@ utm_source=instagram&utm_medium=paid&utm_campaign=mvp1&utm_content=reel_hooka_v1
 
 1. GA4 관리 > DebugView, Meta 이벤트 관리자 > 테스트 이벤트를 연다.
 2. Meta 테스트 이벤트의 웹사이트 칸에 아래 주소를 넣고 연 뒤 요청 제출까지 진행한다.
-   `https://www.hypecheck.kr/?test=1&tags=1&utm_source=instagram&utm_medium=paid&utm_campaign=measurecheck&utm_content=reel_hooka_v1`
+   `https://www.hypecheck.kr/?test=1&tags=1&utm_source=instagram&utm_medium=paid&utm_campaign=measurecheck&utm_content=image_ad01_v1`
 3. GA4에 `page_view`와 이벤트, Meta에 `PageView`와 이벤트(`request_submitted` 포함)가 **한 번씩** 보이는지 본다. `Lead`는 보이면 안 된다.
 4. Supabase에서 같은 기록을 확인한다. `is_test`가 모두 `true`여야 한다.
    ```sql
@@ -110,7 +110,8 @@ utm_source=instagram&utm_medium=paid&utm_campaign=mvp1&utm_content=reel_hooka_v1
    ```
 5. 같은 링크를 인스타그램 DM으로 자신에게 보내 **아이폰과 안드로이드 인스타그램 앱 안에서** 한 번씩 반복한다.
 6. GA4에서 `request_submitted`를 **주요 이벤트**로 표시하고 집계 방식을 `세션당 한 번`으로 바꾼다. 목록에 아직 없으면 이벤트 만들기에서 이름을 직접 입력하고 `코드로 만들기`를 고른다. 기본 금액은 `설정 안함`으로 둔다. (처음 값은 건당 1달러다.)
-7. Meta 광고 세트의 전환 이벤트는 커스텀 이벤트 `request_submitted`로 고른다. 표준 이벤트 `Lead`는 쓰지 않는다(2027-01-02 결정).
+7. 1차 광고는 목표를 `트래픽`, 최적화를 `랜딩 페이지 조회`로 고른다. `request_submitted`는 서비스의 핵심 전환으로 계속 기록하지만 1차 광고의 최적화에는 쓰지 않는다. 표준 이벤트 `Lead`도 쓰지 않는다(2027-01-02 결정).
+8. 1차 광고의 주 지표는 수락률(`research_accepted` ÷ `landing_view`)이다. `ad_funnel`은 요청률만 계산하므로 두 열을 직접 나눈다.
 
 ## 4. 개인정보와 동의 검토
 
@@ -198,7 +199,6 @@ Meta 픽셀은 이름이 `HeadlessChrome`인 자동화 브라우저에서는 전
 
 **아직 확인하지 못한 것**
 
-- `research_declined`가 GA4와 Meta 화면에 표시되는지
-- 광고 계정에 픽셀이 연결돼 있는지 (3-2의 5번)
+- `research_declined`가 GA4 화면에 표시되는지 (Meta는 2027-01-02에 수신 확인)
 - 실제 휴대폰의 인앱 브라우저, 특히 아이폰 (3-4의 5번)
 - Supabase 테이블의 행을 눈으로 확인하는 것 (3-4의 4번)
