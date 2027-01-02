@@ -84,6 +84,7 @@ export function startTags(test: boolean) {
 }
 
 // 정해진 선택값만 내보낸다. 고객이 적은 상품명이나 링크는 여기서 걸러진다.
+// 핵심 전환인 request_submitted도 표준 이벤트 Lead가 아니라 같은 이름의 커스텀 이벤트로 보낸다.
 export function sendTags(name: EventName, id: string, value?: string) {
   if (!started) return;
   const params =
@@ -91,8 +92,7 @@ export function sendTags(name: EventName, id: string, value?: string) {
   try {
     // false로 보내도 디버그로 잡히므로 점검할 때만 넣는다.
     window.gtag?.("event", name, debug ? { ...params, debug_mode: true } : params);
-    if (name === "request_submitted") window.fbq?.("track", "Lead", {}, { eventID: id });
-    else window.fbq?.("trackCustom", name, params, { eventID: id });
+    window.fbq?.("trackCustom", name, params, { eventID: id });
   } catch {
     // 외부 도구 오류가 화면이나 저장을 막지 않게 한다.
   }
